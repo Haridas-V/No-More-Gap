@@ -35,6 +35,13 @@ public final class CompositePartUpdater {
         if (!(level.getBlockEntity(pos) instanceof CompositeBlockEntity composite)) return;
         composite.beginUpdate();
         try {
+            boolean internalPower = false;
+            for (var p0 : composite.parts().view()) {
+                if (p0.state().hasProperty(BlockStateProperties.POWERED) && p0.state().getValue(BlockStateProperties.POWERED)) {
+                    internalPower = true;
+                    break;
+                }
+            }
             for (var part : java.util.List.copyOf(composite.parts().view())) {
                 try {
                     if (part.state().getBlock() instanceof TntBlock && level.hasNeighborSignal(pos)) {
@@ -44,7 +51,7 @@ public final class CompositePartUpdater {
                         continue;
                     }
                     var partPos = partPos(pos, part.transform());
-                    var updated = refreshRedstone(level, partPos, part.state());
+                    var updated = refreshRedstone(level, partPos, part.state(), internalPower);
                     updated = refreshConnections(level, partPos, updated);
                     if (updated != part.state()) {
                         composite.replacePart(part.id(), updated);
@@ -71,9 +78,9 @@ public final class CompositePartUpdater {
         fr.xerneas02.nomoregap.NoMoreGap.LOGGER.warn("Removed crashing composite part {} at {}", part.id(), anchor, exception);
     }
 
-    private static BlockState refreshRedstone(Level level, BlockPos pos, BlockState state) {
+    private static BlockState refreshRedstone(Level level, BlockPos pos, BlockState state, boolean internalPower) {
         if (state.getBlock() instanceof CopperBulbBlock) {
-            boolean powered = level.hasNeighborSignal(pos);
+            boolean powered = internalPower || level.hasNeighborSignal(pos);
             if (state.getValue(BlockStateProperties.POWERED) != powered) {
                 state = state.setValue(BlockStateProperties.POWERED, powered);
                 if (powered) state = state.setValue(BlockStateProperties.LIT, !state.getValue(BlockStateProperties.LIT));
@@ -81,15 +88,15 @@ public final class CompositePartUpdater {
             return state;
         }
         if (state.getBlock() instanceof RedstoneLampBlock) {
-            return state.setValue(BlockStateProperties.LIT, level.hasNeighborSignal(pos));
+            return state.setValue(BlockStateProperties.LIT, internalPower || level.hasNeighborSignal(pos));
         }
         if (!(state.getBlock() instanceof DoorBlock || state.getBlock() instanceof TrapDoorBlock
                 || state.getBlock() instanceof FenceGateBlock)) return state;
         if (state.getBlock() instanceof DoorBlock
                 && state.getValue(DoorBlock.HALF) == net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER) return state;
         boolean powered = state.getBlock() instanceof DoorBlock
-                ? level.hasNeighborSignal(pos) || level.hasNeighborSignal(pos.above()) || level.hasNeighborSignal(pos.above(2))
-                : level.hasNeighborSignal(pos);
+                ? internalPower || level.hasNeighborSignal(pos) || level.hasNeighborSignal(pos.above()) || level.hasNeighborSignal(pos.above(2))
+                : internalPower || level.hasNeighborSignal(pos);
         boolean wasPowered = state.hasProperty(BlockStateProperties.POWERED)
                 && state.getValue(BlockStateProperties.POWERED);
         if (wasPowered != powered && state.hasProperty(BlockStateProperties.OPEN)) {

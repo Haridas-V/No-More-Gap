@@ -25,6 +25,11 @@ jobs:
           cd versions/neoforge-1.21.1
           ../../gradlew build --no-daemon --stacktrace
 
+      - name: Run NeoForge game tests
+        run: |
+          cd versions/neoforge-1.21.1
+          ../../gradlew runGameTestServer --no-daemon
+
       - name: Upload jar
         if: always()
         uses: actions/upload-artifact@v4

@@ -50,6 +50,14 @@ public final class CompositeBlockEntityRenderer implements BlockEntityRenderer<C
     public boolean shouldRenderOffScreen() { return true; }
     public boolean shouldRenderOffScreen(CompositeBlockEntity entity) { return true; }
 
+    @Override
+    public boolean shouldRender(CompositeBlockEntity entity, net.minecraft.world.phys.Vec3 camera) {
+        int maxBlocks = fr.xerneas02.nomoregap.config.NoMoreGapConfig.renderDistanceBlocks(
+                net.minecraft.client.Minecraft.getInstance().options.renderDistance().get());
+        if (maxBlocks <= 0) return true;
+        return entity.getBlockPos().distSqr(net.minecraft.core.BlockPos.containing(camera)) <= (double) maxBlocks * maxBlocks;
+    }
+
     private static float verticalScale(CompositeBlockEntity entity,
                                        fr.xerneas02.nomoregap.part.PartInstance part) {
         if (entity.getLevel() == null
@@ -57,9 +65,12 @@ public final class CompositeBlockEntityRenderer implements BlockEntityRenderer<C
                 || part.state().getBlock() instanceof net.minecraft.world.level.block.WallBlock)) return 1;
         var above = entity.getBlockPos().above();
         var slab = entity.getLevel().getBlockState(above);
-        boolean topSlab = isTopSlab(slab)
-                || entity.getLevel().getBlockEntity(above) instanceof CompositeBlockEntity composite
-                && composite.parts().view().stream().anyMatch(candidate -> isTopSlab(candidate.state()));
+        boolean topSlab = isTopSlab(slab);
+        if (!topSlab && entity.getLevel().getBlockEntity(above) instanceof CompositeBlockEntity composite) {
+            for (var candidate : composite.parts().view()) {
+                if (isTopSlab(candidate.state())) { topSlab = true; break; }
+            }
+        }
         if (!topSlab) return 1;
         var shape = part.state().getShape(entity.getLevel(), entity.getBlockPos(),
                 net.minecraft.world.phys.shapes.CollisionContext.empty());

@@ -2,6 +2,7 @@ package fr.xerneas02.nomoregap;
 
 import fr.xerneas02.nomoregap.registry.ModBlockEntities;
 import fr.xerneas02.nomoregap.render.CompositeBlockEntityRenderer;
+import fr.xerneas02.nomoregap.render.CompositeProxyBlockEntityRenderer;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -14,5 +15,6 @@ public final class NoMoreGapClient {
     @SubscribeEvent
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerBlockEntityRenderer(ModBlockEntities.COMPOSITE, CompositeBlockEntityRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.COMPOSITE_PROXY, CompositeProxyBlockEntityRenderer::new);
     }
 }

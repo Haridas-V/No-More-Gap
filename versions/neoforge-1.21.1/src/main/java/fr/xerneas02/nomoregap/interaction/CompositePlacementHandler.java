@@ -234,9 +234,10 @@ public final class CompositePlacementHandler {
     }
 
     private static boolean isUnsupportedRedstone(Block block) {
-        return block instanceof net.minecraft.world.level.block.RedStoneWireBlock
-                || block instanceof net.minecraft.world.level.block.RepeaterBlock
-                || block instanceof net.minecraft.world.level.block.ComparatorBlock;
+        // Redstone dust needs world-dependent connection state; other redstone
+        // components (lever, button, lamp, bulb, repeater, comparator, plates)
+        // are supported as parts and updated through CompositePartUpdater.
+        return block instanceof net.minecraft.world.level.block.RedStoneWireBlock;
     }
 
     private static CoverTarget footCoverTarget(net.minecraft.world.level.Level level, net.minecraft.world.phys.BlockHitResult hit,

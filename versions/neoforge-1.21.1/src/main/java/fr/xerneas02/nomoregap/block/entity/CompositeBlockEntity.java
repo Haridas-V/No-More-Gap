@@ -43,6 +43,7 @@ public final class CompositeBlockEntity extends BlockEntity {
     public CompositeBlockEntity(BlockPos pos, BlockState state) { super(ModBlockEntities.COMPOSITE, pos, state); }
 
     public PartContainer parts() { return parts; }
+
     public long revision() { return revision; }
     public boolean isGeometryDirty() { return geometryDirty; }
 
