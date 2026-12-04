@@ -135,7 +135,7 @@ public final class CompositePlacementHandler {
             }
             if (!(held.getItem() instanceof BlockItem blockItem)) return InteractionResult.PASS;
             var block = blockItem.getBlock();
-            if (block instanceof EntityBlock || isUnsupportedRedstone(block)) return InteractionResult.PASS;
+            if (!fr.xerneas02.nomoregap.compat.ModBlockCompat.isAllowed(block) || isUnsupportedRedstone(block)) return InteractionResult.PASS;
             if (!underSlabPlacement
                     && Block.isShapeFullBlock(original.getCollisionShape(level, originalPos, CollisionContext.of(player)))) {
                 return InteractionResult.PASS;
@@ -171,7 +171,7 @@ public final class CompositePlacementHandler {
             var transform = new LocalTransform(FixedPoint.ZERO,
                     new FixedPoint(transformYUnits),
                     FixedPoint.ZERO, 0);
-            var placedShape = placed.getShape(level, originalPos, context);
+            var placedShape = fr.xerneas02.nomoregap.compat.ModBlockCompat.shapeFor(placed, level, originalPos, context);
             if (OverlapTester.overlaps(occupied, placedShape, transform)) {
                 return InteractionResult.PASS;
             }

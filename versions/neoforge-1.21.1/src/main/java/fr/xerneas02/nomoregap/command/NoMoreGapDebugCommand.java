@@ -43,6 +43,10 @@ public final class NoMoreGapDebugCommand {
                                 .executes(ctx -> stressTest(ctx.getSource(), 6))
                                 .then(Commands.argument("radius", IntegerArgumentType.integer(1, 12))
                                         .executes(ctx -> stressTest(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "radius")))))
+                        .then(Commands.literal("compat")
+                                .then(Commands.literal("scan").executes(ctx -> compatScan(ctx.getSource())))
+                                .then(Commands.literal("reload").executes(ctx -> compatReload(ctx.getSource())))
+                                .then(Commands.literal("list").executes(ctx -> compatList(ctx.getSource()))))
                         .then(Commands.literal("clear_stress_test")
                                 .executes(ctx -> clearStressTest(ctx.getSource(), 16))
                                 .then(Commands.argument("radius", IntegerArgumentType.integer(1, 64))
@@ -135,6 +139,25 @@ public final class NoMoreGapDebugCommand {
         int finalRemoved = removed;
         source.sendSuccess(() -> Component.literal("Removed " + finalRemoved + " stress-test composites."), true);
         return removed;
+    }
+
+    private static int compatScan(CommandSourceStack source) {
+        int count = fr.xerneas02.nomoregap.compat.ModBlockCompat.scan();
+        int c = count;
+        source.sendSuccess(() -> Component.literal(count < 0
+                ? "Scan failed, see log." : "Scanned " + c + " blocks into " + fr.xerneas02.nomoregap.compat.ModBlockCompat.file()), true);
+        return Math.max(count, 0);
+    }
+
+    private static int compatReload(CommandSourceStack source) {
+        fr.xerneas02.nomoregap.compat.ModBlockCompat.load();
+        source.sendSuccess(() -> Component.literal("Compat registry reloaded from " + fr.xerneas02.nomoregap.compat.ModBlockCompat.file()), true);
+        return 1;
+    }
+
+    private static int compatList(CommandSourceStack source) {
+        source.sendSuccess(() -> Component.literal("Compat registry: " + fr.xerneas02.nomoregap.compat.ModBlockCompat.file()), false);
+        return 1;
     }
 
     private static int clear(CommandSourceStack source) throws com.mojang.brigadier.exceptions.CommandSyntaxException {

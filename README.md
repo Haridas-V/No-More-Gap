@@ -20,6 +20,10 @@ No More Gap permet de placer plusieurs blocs compatibles dans la **même cellule
 - portes, trappes, barrières, escaliers, plantes et végétation gérés dans le composite ;
 - génération de neige au pied de la végétation en biomes froids ;
 - synchronisation multijoueur et sauvegarde/chargement des mondes assurés ;
+- **compatibilité automatique avec les blocs des autres mods** : détection via le registre
+  NeoForge, analyse des états et hitbox (VoxelShape) enregistrées dans
+  `config/nomoregap/compat/blocks.json`, rescan automatique quand un mod change,
+  adaptateurs spécifiques possibles (`/nmg compat scan|reload|list`) ;
 - commandes de debug `/nmg` (alias `/no_more_gap`).
 
 ## Contenu du dépôt

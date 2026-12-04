@@ -19,6 +19,10 @@ public final class NoMoreGap {
 
     public NoMoreGap(IEventBus modBus, ModContainer container) {
         NoMoreGapConfig.initialize();
+        fr.xerneas02.nomoregap.compat.ModBlockCompat.load();
+        // Rescan once the block registry is complete (server about to start).
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.server.ServerAboutToStartEvent event) ->
+                fr.xerneas02.nomoregap.compat.ModBlockCompat.ensureFresh());
         // Force game rule registration now, before any level's GameRules instance is created.
         fr.xerneas02.nomoregap.rule.CompositeRules.initialize();
         fr.xerneas02.nomoregap.lava.LavaLoggingRules.initialize();
