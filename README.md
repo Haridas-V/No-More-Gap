@@ -59,3 +59,5 @@ Copier le JAR généré dans le dossier `mods/` du client **et** du serveur (le 
 - Sur 1.21.1, le rendu des composites passe par le *block entity renderer* (le rendu en chunk buffers de la version 26.x n'existe pas dans cette version de Minecraft).
 - Le support des pistons est exclu, comme dans les builds 1.21 officiels du mod d'origine.
 - Voir `versions/neoforge-1.21.1/README.md` pour le détail des corrections (gardes null-safe contre le crash au chargement des blocs vanilla) et des vérifications.
+
+- Il y a aussi des ajouts par rapport au mod originel
