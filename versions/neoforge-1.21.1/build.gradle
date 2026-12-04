@@ -25,7 +25,7 @@ neoForge {
 // Shared sources that are API-compatible with the whole 1.21 line, taken from
 // the main (26.x) branch. The include list mirrors versions/1.21/build.gradle.
 def sharedMain = objects.sourceDirectorySet('sharedMain', 'Shared 1.21-compatible main sources')
-sharedMain.srcDir '../../src/main/java'
+sharedMain.srcDir 'src/shared/java'
 sharedMain.include([
         'fr/xerneas02/nomoregap/advancement/ModAdvancements.java',
         'fr/xerneas02/nomoregap/geometry/**',
@@ -65,36 +65,36 @@ sharedMain.exclude([
 ])
 
 def sharedClient = objects.sourceDirectorySet('sharedClient', 'Shared 1.21-compatible client mixins')
-sharedClient.srcDir '../../src/client/java'
+sharedClient.srcDir 'src/sharedClient/java'
 sharedClient.include 'fr/xerneas02/nomoregap/mixin/client/**'
 
 sourceSets {
     main {
         java {
-            srcDirs '../1.21/src/main/java', '../1.21/src/legacyOld/java', '../1.21/src/legacyNbtVeryOld/java',
-                   '../1.21/src/legacyClient/java', 'src/main/java'
+            srcDirs 'src/v121/java', 'src/legacyOld/java', 'src/legacyNbtVeryOld/java',
+                   'src/legacyClient/java', 'src/main/java'
             source sharedMain
             source sharedClient
             exclude { details ->
                 def p = details.file.path.replace('\\', '/')
                 // Local NeoForge glue and 1.21.1 legacy sources shadow these copies.
-                if (p.contains('/1.21/src/main/java/')) {
+                if (p.contains('/v121/java/')) {
                     return p ==~ /.*\/(NoMoreGap|CompositeRules|LavaLoggingRules|NoMoreGapNetworking|NoMoreGapDebugCommand|CompositePlacementHandler|CompositeInteractionHandler|CreativeCompositeBreakingHandler|ModBlocks|ModItems|CompositeBlock|CompositePartUpdater|SnowyVegetationFeature|CompositeNeighborStateMixin|CompositeScheduledTickMixin|DoorBlockMixin|LavaLoggedNeighborTickMixin|PlantSupportMixin|LavaLoggingReactionMixin|CompositeBlockEntity|CompositeProxyBlockEntity)\.java/
                 }
-                if (p.contains('/1.21/src/legacyOld/java/')) {
+                if (p.contains('/legacyOld/java/')) {
                     return p ==~ /.*\/(ModBlocks|ModItems|SnowyVegetationFeature)\.java/
                 }
-                if (p.contains('/1.21/src/legacyNbtVeryOld/java/')) {
+                if (p.contains('/legacyNbtVeryOld/java/')) {
                     return p ==~ /.*\/(CompositeBlockEntity|CompositeProxyBlockEntity)\.java/
                 }
                 return false
             }
         }
         resources {
-            srcDirs = ['../../src/main/resources', '../1.21/src/main/resources', '../1.21/src/legacyOld/resources', 'src/main/resources']
+            srcDirs = ['src/shared/resources', 'src/v121/resources', 'src/legacyOld/resources', 'src/main/resources']
             exclude { details ->
                 def p = details.file.path.replace('\\', '/')
-                ((p.contains('/src/main/resources/') && !p.contains('/neoforge-1.21.1/')) || p.contains('/legacyOld/resources/')) && (details.file.name == 'fabric.mod.json' || details.file.name == 'no_more_gap.mixins.json')
+                ((p.contains('/shared/resources/') || p.contains('/v121/resources/')) || p.contains('/legacyOld/resources/')) && (details.file.name == 'fabric.mod.json' || details.file.name == 'no_more_gap.mixins.json')
             }
         }
     }

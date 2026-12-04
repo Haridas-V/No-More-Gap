@@ -25,11 +25,11 @@ Configuration : `config/no_more_gap.properties` (générée au premier lancement
 
 ## Architecture du port
 
-Le sous-projet réutilise les sources 1.21-compatibles du dépôt :
+Le projet est autonome : toutes les sources nécessaires sont embarquées dans ce dossier.
 
-- `src/main` (branche 26.x) via une liste d'inclusion identique à `versions/1.21` ;
-- `versions/1.21/src/main`, `src/legacyOld`, `src/legacyNbtVeryOld`, `src/legacyClient` pour les variantes 1.21/1.21.1 ;
-- `src/main` local : glue NeoForge (`@Mod`, `RegisterEvent`, événements d'interaction, payloads réseau, client) et gardes de stabilité décrites ci-dessous.
+- `src/shared` : sources communes reprises du projet d'origine (compatibles 1.21), filtrées à la compilation ;
+- `src/v121`, `src/legacyOld`, `src/legacyNbtVeryOld`, `src/legacyClient` : variantes 1.21/1.21.1 du projet d'origine ;
+- `src/main` : glue NeoForge (`@Mod`, `RegisterEvent`, événements d'interaction, payloads réseau, client) et gardes de stabilité décrites ci-dessous.
 
 ## Fonctionnalités conservées
 
