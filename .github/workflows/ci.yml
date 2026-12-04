@@ -68,6 +68,34 @@ jobs:
             run/crash-reports/
           if-no-files-found: ignore
 
+  # NeoForge 1.21.1 port: compile + jar with JDK 21.
+  test-neoforge-1211:
+    name: "Build NeoForge (MC 1.21.1)"
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: gradle
+
+      - name: Build NeoForge 1.21.1 port
+        run: |
+          cd versions/neoforge-1.21.1
+          ../../gradlew build --no-daemon --stacktrace
+
+      - name: Upload jar
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: no-more-gap-neoforge-1.21.1
+          path: versions/neoforge-1.21.1/build/libs/*.jar
+          if-no-files-found: warn
+
   # Representative version matrix: one legacy 1.21, the modern 1.21, and the
   # other modern 26.x line. Game tests are excluded here (they are heavy and
   # run on the main version); these builds compile, unit-test and jar each MC.
