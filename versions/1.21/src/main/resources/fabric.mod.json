@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "no_more_gap",
+  "version": "${version}",
+  "name": "No More Gap",
+  "description": "A generic block composition system for placing compatible blocks in the same Minecraft cell.",
+  "authors": ["xerneas02"],
+  "license": "GPL-3.0-only",
+  "icon": "assets/no_more_gap/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["fr.xerneas02.nomoregap.NoMoreGap"],
+    "client": ["fr.xerneas02.nomoregap.NoMoreGapClient"]
+  },
+  "mixins": ["no_more_gap.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.19.3",
+    "minecraft": "~${minecraft_version}",
+    "java": ">=${java_version}",
+    "fabric-api": ">=${fabric_api_version}"
+  }
+}

@@ -1,0 +1,120 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.149'
+}
+
+version = mod_version
+group = maven_group
+base.archivesName = archives_base_name
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(Integer.parseInt(java_version))
+
+neoForge {
+    version = neo_version
+    runs {
+        client { client() }
+        server { server(); programArgument '--nogui' }
+    }
+    mods {
+        no_more_gap {
+            sourceSet sourceSets.main
+        }
+    }
+}
+
+// Shared sources that are API-compatible with the whole 1.21 line, taken from
+// the main (26.x) branch. The include list mirrors versions/1.21/build.gradle.
+def sharedMain = objects.sourceDirectorySet('sharedMain', 'Shared 1.21-compatible main sources')
+sharedMain.srcDir '../../src/main/java'
+sharedMain.include([
+        'fr/xerneas02/nomoregap/advancement/ModAdvancements.java',
+        'fr/xerneas02/nomoregap/geometry/**',
+        'fr/xerneas02/nomoregap/interaction/CompositeUseContext.java',
+        'fr/xerneas02/nomoregap/interaction/PartHitResult.java',
+        'fr/xerneas02/nomoregap/lava/LavaLogging.java',
+        'fr/xerneas02/nomoregap/mixin/BlockTickInvoker.java',
+        'fr/xerneas02/nomoregap/mixin/CompositeInteractionSetBlockMixin.java',
+        'fr/xerneas02/nomoregap/mixin/CompositeStairNeighborMixin.java',
+        'fr/xerneas02/nomoregap/mixin/CompositeSupportMixin.java',
+        'fr/xerneas02/nomoregap/mixin/DoublePlantBlockMixin.java',
+        'fr/xerneas02/nomoregap/mixin/LavaLoggedDefaultStateMixin.java',
+        'fr/xerneas02/nomoregap/mixin/LavaLoggedFluidStateMixin.java',
+        'fr/xerneas02/nomoregap/mixin/WaterloggedStateDefinitionMixin.java',
+        'fr/xerneas02/nomoregap/network/payload/**',
+        'fr/xerneas02/nomoregap/part/PartContainer.java',
+        'fr/xerneas02/nomoregap/part/PartFlags.java',
+        'fr/xerneas02/nomoregap/part/PartInstance.java',
+        'fr/xerneas02/nomoregap/registry/ModRegistries.java',
+        'fr/xerneas02/nomoregap/renderdata/**',
+        'fr/xerneas02/nomoregap/util/**'
+])
+// Replaced by 1.21.1-specific sources (versions/1.21 legacyOld) or NeoForge glue.
+sharedMain.exclude([
+        'fr/xerneas02/nomoregap/config/NoMoreGapConfig.java',
+        'fr/xerneas02/nomoregap/registry/ModBlocks.java',
+        'fr/xerneas02/nomoregap/registry/ModItems.java',
+        'fr/xerneas02/nomoregap/registry/ModBlockEntities.java',
+        'fr/xerneas02/nomoregap/interaction/CompositePartUpdater.java',
+        'fr/xerneas02/nomoregap/mixin/CompositeNeighborStateMixin.java',
+        'fr/xerneas02/nomoregap/mixin/CompositeScheduledTickMixin.java',
+        'fr/xerneas02/nomoregap/mixin/DoorBlockMixin.java',
+        'fr/xerneas02/nomoregap/mixin/LavaLoggedNeighborTickMixin.java',
+        'fr/xerneas02/nomoregap/mixin/PlantSupportMixin.java',
+        'fr/xerneas02/nomoregap/mixin/LavaLoggingReactionMixin.java',
+        'fr/xerneas02/nomoregap/mixin/CompositeProxyDestroyMixin.java'
+])
+
+def sharedClient = objects.sourceDirectorySet('sharedClient', 'Shared 1.21-compatible client mixins')
+sharedClient.srcDir '../../src/client/java'
+sharedClient.include 'fr/xerneas02/nomoregap/mixin/client/**'
+
+sourceSets {
+    main {
+        java {
+            srcDirs '../1.21/src/main/java', '../1.21/src/legacyOld/java', '../1.21/src/legacyNbtVeryOld/java',
+                   '../1.21/src/legacyClient/java', 'src/main/java'
+            source sharedMain
+            source sharedClient
+            exclude { details ->
+                def p = details.file.path.replace('\\', '/')
+                // Local NeoForge glue and 1.21.1 legacy sources shadow these copies.
+                if (p.contains('/1.21/src/main/java/')) {
+                    return p ==~ /.*\/(NoMoreGap|CompositeRules|LavaLoggingRules|NoMoreGapNetworking|NoMoreGapDebugCommand|CompositePlacementHandler|CompositeInteractionHandler|CreativeCompositeBreakingHandler|ModBlocks|ModItems|CompositeBlock|CompositePartUpdater|SnowyVegetationFeature|CompositeNeighborStateMixin|CompositeScheduledTickMixin|DoorBlockMixin|LavaLoggedNeighborTickMixin|PlantSupportMixin|LavaLoggingReactionMixin|CompositeBlockEntity|CompositeProxyBlockEntity)\.java/
+                }
+                if (p.contains('/1.21/src/legacyOld/java/')) {
+                    return p ==~ /.*\/(ModBlocks|ModItems|SnowyVegetationFeature)\.java/
+                }
+                if (p.contains('/1.21/src/legacyNbtVeryOld/java/')) {
+                    return p ==~ /.*\/(CompositeBlockEntity|CompositeProxyBlockEntity)\.java/
+                }
+                return false
+            }
+        }
+        resources {
+            srcDirs = ['../../src/main/resources', '../1.21/src/main/resources', '../1.21/src/legacyOld/resources', 'src/main/resources']
+            exclude { details ->
+                def p = details.file.path.replace('\\', '/')
+                ((p.contains('/src/main/resources/') && !p.contains('/neoforge-1.21.1/')) || p.contains('/legacyOld/resources/')) && (details.file.name == 'fabric.mod.json' || details.file.name == 'no_more_gap.mixins.json')
+            }
+        }
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = Integer.parseInt(java_version)
+    options.encoding = 'UTF-8'
+}
+
+tasks.named('jar') {
+    manifest {
+        attributes 'MixinConfigs': 'no_more_gap.mixins.json'
+    }
+}
+
+processResources {
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    inputs.properties minecraft_version: minecraft_version, neo_version: neo_version, mod_version: mod_version
+    filesMatching('META-INF/neoforge.mods.toml') {
+        expand minecraft_version: minecraft_version, neo_version: neo_version, mod_version: mod_version
+    }
+}
