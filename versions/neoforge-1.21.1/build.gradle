@@ -9,15 +9,27 @@ base.archivesName = archives_base_name
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(Integer.parseInt(java_version))
 
+sourceSets {
+    gametest {
+        java { srcDir 'src/gametest/java' }
+        compileClasspath += sourceSets.main.compileClasspath
+        runtimeClasspath += sourceSets.main.runtimeClasspath
+        compileClasspath += sourceSets.main.output
+        runtimeClasspath += sourceSets.main.output
+    }
+}
+
 neoForge {
     version = neo_version
     runs {
         client { client() }
         server { server(); programArgument '--nogui' }
+        gameTestServer { type = 'gameTestServer' }
     }
     mods {
         no_more_gap {
             sourceSet sourceSets.main
+            sourceSet sourceSets.gametest
         }
     }
 }
@@ -98,6 +110,11 @@ sourceSets {
             }
         }
     }
+}
+
+dependencies {
+    gametestImplementation "net.neoforged:testframework:${neo_version}"
+    implementation "net.neoforged:testframework:${neo_version}"
 }
 
 tasks.withType(JavaCompile).configureEach {

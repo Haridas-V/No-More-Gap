@@ -19,8 +19,14 @@ public final class NoMoreGap {
 
     public NoMoreGap(IEventBus modBus, ModContainer container) {
         NoMoreGapConfig.initialize();
+        // Force game rule registration now, before any level's GameRules instance is created.
+        fr.xerneas02.nomoregap.rule.CompositeRules.initialize();
+        fr.xerneas02.nomoregap.lava.LavaLoggingRules.initialize();
         modBus.register(NeoForgeRegistries.class);
         modBus.register(NoMoreGapNetworking.class);
         NeoForge.EVENT_BUS.register(NeoForgeEvents.class);
+        if (net.neoforged.neoforge.gametest.GameTestHooks.isGametestEnabled()) {
+            NeoForgeGameTestSetup.setup(modBus, container);
+        }
     }
 }
